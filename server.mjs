@@ -23,16 +23,18 @@ const statusFor = (code) => {
   return 500;
 };
 
-const send = (res, status, body) => {
+const send = (res, status, body, headers = {}) => {
   const json = JSON.stringify(body);
   res.writeHead(status, {
     'content-type': 'application/json; charset=utf-8',
     'content-length': Buffer.byteLength(json),
+    'cache-control': 'no-store',
+    ...headers,
   });
   res.end(json);
 };
 
-const fail = (res, status, code, message) => send(res, status, { ok: false, error: { code, message } });
+const fail = (res, status, code, message, headers) => send(res, status, { ok: false, error: { code, message } }, headers);
 
 const readBody = (req) => new Promise((resolve, reject) => {
   if (Number(req.headers['content-length']) > MAX_BODY) {
@@ -86,6 +88,10 @@ const openapi = () => ({
           200: { description: 'Handler result: { ok: true, endpoint, data }' },
           400: { description: 'invalid_json or invalid_input' },
           404: { description: 'unknown_endpoint' },
+          413: { description: 'payload_too_large (request body over 1 MiB)' },
+          422: { description: 'stale_input' },
+          429: { description: 'rate_limited' },
+          500: { description: 'internal_error' },
           502: { description: 'Upstream failure (upstream_*, fetch_failure, dns_failure)' },
         },
       },
@@ -99,7 +105,10 @@ async function runEndpoint(req, res) {
   try {
     body = JSON.parse(await readBody(req));
   } catch (err) {
-    if (err instanceof ToolError) return fail(res, 413, err.code, err.message);
+    if (err instanceof ToolError) {
+      req.resume();
+      return fail(res, 413, err.code, err.message, { connection: 'close' });
+    }
     return fail(res, 400, 'invalid_json', 'request body must be JSON');
   }
 
@@ -108,12 +117,18 @@ async function runEndpoint(req, res) {
   const row = rows.get(name.trim());
   if (!row) return fail(res, 404, 'unknown_endpoint', `unknown endpoint '${name}'`);
 
+  const input = body.input ?? {};
+  if (typeof input !== 'object' || Array.isArray(input)) {
+    return fail(res, 400, 'invalid_input', 'input must be an object');
+  }
+
   try {
-    const data = await HANDLERS[row.handler](body.input ?? {});
+    const data = await HANDLERS[row.handler](input);
     return send(res, 200, { ok: true, endpoint: row.id, data });
   } catch (err) {
     if (err instanceof ToolError) return fail(res, statusFor(err.code), err.code, err.message);
-    return fail(res, 500, 'internal_error', err.message);
+    console.error(`internal error: ${err?.name}: ${err?.message}`);
+    return fail(res, 500, 'internal_error', 'internal error');
   }
 }
 

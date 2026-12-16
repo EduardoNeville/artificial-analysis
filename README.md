@@ -8,6 +8,8 @@ The hosted contract, canonical endpoint ids and agent metadata are in [`BRIEF.md
 
 ```bash
 node server.mjs            # HOST defaults to 0.0.0.0, PORT to 8080
+node test/cache.mjs        # offline cache check, prints "cache ok"
+node test/contract.mjs     # offline HTTP contract check, prints "contract ok"
 node test/smoke.mjs        # live shape check, prints "63 ok"
 ```
 
@@ -37,4 +39,4 @@ curl -s localhost:8080/v1/run -H 'content-type: application/json' \
 
 ## Layout
 
-`lib/aa.mjs` is the fetch/cache/flight/manifest plumbing, `endpoints/*.mjs` holds one handler per row, `handler.mjs` exports `{ PROVIDER, ENDPOINTS, HANDLERS }` in the shape of Openoid's `src/free-data.mjs`, `server.mjs` is the HTTP front and `test/smoke.mjs` asserts live shapes.
+`lib/aa.mjs` is the fetch/cache/flight/manifest plumbing, `endpoints/*.mjs` holds one handler per row, `handler.mjs` exports `{ PROVIDER, ENDPOINTS, HANDLERS }` in the shape of Openoid's `src/free-data.mjs`, `server.mjs` is the HTTP front and `test/smoke.mjs` asserts live shapes. `test/cache.mjs` and `test/contract.mjs` are offline; `test/lib.mjs` and `test/smoke.mjs` hit the live origin.

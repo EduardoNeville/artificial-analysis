@@ -4,6 +4,7 @@ This repo is a hosted Openoid stand-in server, not a from-scratch build. Facts l
 
 ## Commands
 - `node --check handler.mjs server.mjs lib/aa.mjs` and `node --check endpoints/*.mjs`
+- `node test/cache.mjs` and `node test/contract.mjs` — offline checks (cache semantics, HTTP contract); no upstream calls
 - `node test/smoke.mjs` — live origin + local HTTP front smoke test; must exit 0 and print `63 ok`
 - contract check on a running server: `GET /health`, `GET /openapi.json`, one `POST /v1/run` fixture (see `BRIEF.md`)
 
