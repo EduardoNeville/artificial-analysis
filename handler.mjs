@@ -9,6 +9,7 @@ import modelProviders from './endpoints/get_model_providers.mjs';
 import modelsList from './endpoints/get_models_list.mjs';
 import mediaModels from './endpoints/get_speech_image_video_models.mjs';
 import searchModels from './endpoints/search_models.mjs';
+import { HANDLER_TIMEOUT_MS, withTimeout } from './lib/aa.mjs';
 
 export const PROVIDER = {
   id: 'artificial-analysis',
@@ -45,4 +46,7 @@ export const ENDPOINTS = modules.map((m) => ({
   input: m.input,
 }));
 
-export const HANDLERS = Object.fromEntries(modules.map((m) => [handlerId(m), m.run]));
+export const HANDLERS = Object.fromEntries(modules.map((m) => [
+  handlerId(m),
+  (input) => withTimeout(Promise.resolve().then(() => m.run(input)), HANDLER_TIMEOUT_MS),
+]));

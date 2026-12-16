@@ -15,7 +15,7 @@ This repo is a hosted Openoid stand-in server, not a from-scratch build. Facts l
 
 ## Rules
 - Node 22 built-ins only; zero npm dependencies; no install step.
-- Keep the 5-minute single-flight cache (LRU 100 keys), the 30 s upstream timeout and the 6 MB body cap; never return raw HTML or derive missing fields.
+- Keep the 5-minute single-flight cache (LRU 100 keys), the 7 s per-request upstream timeout and 20 s handler cap (gateway ceiling 25 s), and the 6 MB body cap; never return raw HTML or derive missing fields.
 - Keep the input parameter names from `UPSTREAM.md`; update `BRIEF.md`'s generated endpoint table and metadata when an endpoint is added or described differently.
 - Do not edit gateway or sibling-repo files from here.
 
