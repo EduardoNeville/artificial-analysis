@@ -36,7 +36,7 @@ Table generated from `handler.mjs`:
 - `GET /health` → `{"ok":true,"provider":"artificial-analysis","endpoints":9}`
 - `GET /openapi.json` → OpenAPI 3.1.0 with `POST /v1/run` and an `x-endpoints` array carrying the 9 catalog rows (id, name, description, input)
 - `POST /v1/run` `{"endpoint":"<catalog row id or trailing handler id>","input":{…}}` → `{"ok":true,"endpoint","data"}` or `{"ok":false,"error":{"code","message"}}`; status 400 `invalid_input`/`invalid_json`, 404 `unknown_endpoint`, 413 `payload_too_large` (>1 MiB), 422 `stale_input` (unknown model slug or upstream 404), 429 `rate_limited`, 502 `upstream_*`/`fetch_failure`/`dns_failure`, 500 otherwise
-- upstream timeout 30 s, response body cap 6 MB; 5-minute in-process cache (LRU cap 100 keys, single-flight, cache stores the promise); a cold call makes at most three upstream requests (e.g. `/models` page + data manifest + `/api/nav`), warm calls hit the cache
+- upstream timeout 7 s per request, handler timeout 20 s (gateway timeout 25 s), response body cap 6 MB (streamed, manifests included); 5-minute in-process cache (LRU cap 100 keys, single-flight, cache stores the promise); a cold call makes at most three upstream requests (e.g. `/models` page + data manifest + `/api/nav`), warm calls hit the cache
 
 ## Upstream
 - `https://artificialanalysis.ai`: public HTML pages (`/models`, `/models/<slug>`, `/models/<slug>/providers`, `/leaderboards/providers`, `/hardware-inference-stack/datacenter`), JSON `/api/nav`, and data manifests `/data/<hash>.txt`
